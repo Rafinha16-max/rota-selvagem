@@ -610,7 +610,7 @@
     hide('overlay-result'); hide('overlay-pause'); hide('overlay-victory');
     show('hud'); show('controls'); show('hint');
     var h = $('hint');
-    if (h) h.textContent = 'ATIRAR limpa zumbis · NITRO acelera · segure acelerar no ar para levantar';
+    if (h) h.textContent = 'Atire nos zumbis · NITRO nos saltos · segure acelerar no ar';
     showHint();
     Audio.startEngine();
   }
@@ -1444,32 +1444,32 @@
     g.fillText(S.input.nitro ? 'ATIVO' : 'SHIFT', 222, 71);
 
     g.fillStyle = 'rgba(10,14,20,0.58)';
-    rr(g, VW - 214, 84, 200, 58, 10); g.fill();
+    rr(g, VW - 214, 92, 200, 58, 10); g.fill();
     g.textAlign = 'left';
     g.fillStyle = '#ffc857';
     g.font = 'bold 16px system-ui,sans-serif';
-    g.fillText(money(S.cashCollected + S.repairCash + S.killCash), VW - 200, 102);
+    g.fillText(money(S.cashCollected + S.repairCash + S.killCash), VW - 200, 110);
     g.fillStyle = '#e7edf3';
     g.font = 'bold 11px system-ui,sans-serif';
-    g.fillText('VIDA ' + Math.ceil(S.health) + '  \u00b7  ABATES ' + S.kills, VW - 200, 124);
+    g.fillText('VIDA ' + Math.ceil(S.health) + '  \u00b7  ABATES ' + S.kills, VW - 200, 132);
 
     var prog = clamp((car.x - lv.startX) / Math.max(1, lv.finishX - lv.startX), 0, 1);
-    var bw = Math.min(300, VW * 0.4), bx = VW / 2 - bw / 2;
+    var bw = Math.min(320, VW * 0.62), bx = VW / 2 - bw / 2, py = VH - 192;
     g.fillStyle = 'rgba(10,14,20,0.55)';
-    rr(g, bx - 10, 14, bw + 20, 56, 10); g.fill();
+    rr(g, bx - 10, py, bw + 20, 56, 10); g.fill();
     g.textAlign = 'center';
     g.fillStyle = 'rgba(255,255,255,0.85)';
     g.font = 'bold 11px system-ui,sans-serif';
-    g.fillText(lv.stageName + ' \u00b7 ' + lv.name, VW / 2, 28);
+    g.fillText(lv.stageName + ' \u00b7 ' + lv.name, VW / 2, py + 14);
     g.fillStyle = 'rgba(0,0,0,0.5)';
-    rr(g, bx, 38, bw, 10, 5); g.fill();
+    rr(g, bx, py + 24, bw, 10, 5); g.fill();
     g.fillStyle = '#59d68b';
-    if (prog > 0) { rr(g, bx, 38, Math.max(4, bw * prog), 10, 5); g.fill(); }
+    if (prog > 0) { rr(g, bx, py + 24, Math.max(4, bw * prog), 10, 5); g.fill(); }
     g.fillStyle = '#8d99a5';
-    g.fillRect(bx + bw - 2, 34, 3, 18);
+    g.fillRect(bx + bw - 2, py + 20, 3, 18);
     g.fillStyle = '#fff';
     g.font = 'bold 12px system-ui,sans-serif';
-    g.fillText(Math.round(car.speed * 0.09) + ' km/h', VW / 2, 62);
+    g.fillText(Math.round(car.speed * 0.09) + ' km/h', VW / 2, py + 48);
 
     if (S.reloading) {
       var rp = 1 - clamp(S.reloadT / w.reload, 0, 1);
@@ -1500,10 +1500,10 @@
     if (left > 0) {
       g.textAlign = 'right';
       g.fillStyle = 'rgba(10,14,20,0.5)';
-      rr(g, VW - 118, 150, 104, 26, 8); g.fill();
+      rr(g, VW - 118, 158, 104, 26, 8); g.fill();
       g.fillStyle = '#ff8a8a';
       g.font = 'bold 12px system-ui,sans-serif';
-      g.fillText('ZUMBIS ' + left, VW - 26, 164);
+      g.fillText('ZUMBIS ' + left, VW - 26, 172);
     }
   }
 

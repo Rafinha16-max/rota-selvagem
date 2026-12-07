@@ -191,9 +191,9 @@
   .pedal.nitro .k{color:#7fd4ff}
   .pedal.nitro.active{border-color:#7fd4ff;background:radial-gradient(circle at 50% 35%,rgba(120,200,255,.55),rgba(20,70,110,.95))}
   .hint{
-    position:absolute;left:50%;bottom:calc(128px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    position:absolute;left:50%;bottom:calc(200px + env(safe-area-inset-bottom));transform:translateX(-50%);
     font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:rgba(255,255,255,.65);
-    background:rgba(8,12,21,.5);padding:7px 12px;border-radius:99px;white-space:nowrap;
+    background:rgba(8,12,21,.55);padding:7px 12px;border-radius:14px;max-width:86vw;text-align:center;line-height:1.35;
     opacity:0;transition:opacity .6s ease;pointer-events:none;
   }
   .hint.show{opacity:1}
@@ -235,7 +235,7 @@
     .logo{font-size:clamp(36px,12vw,54px)}
     .pedal{width:82px;height:82px}
     .pedal.fire,.pedal.nitro{width:60px;height:60px}
-    .hint{bottom:calc(112px + env(safe-area-inset-bottom))}
+    .hint{bottom:calc(180px + env(safe-area-inset-bottom))}
   }
   @media (min-width:740px){
     .screen .inner{max-width:640px}
