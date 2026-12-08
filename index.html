@@ -241,11 +241,25 @@
     .screen .inner{max-width:640px}
     .route-list{grid-template-columns:1fr 1fr}
   }
+
+  #rotate{display:none;position:fixed;inset:0;z-index:60;background:#0b0f18;color:#fff;
+    flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;text-align:center}
+  #rotate b{font-size:22px;letter-spacing:-.01em}
+  #rotate p{margin:0;color:#9aa6b5;font-size:14px}
+  #rotate .phone{width:62px;height:104px;border:3px solid rgba(255,255,255,.72);border-radius:14px;
+    position:relative;transform:rotate(90deg);animation:tilt 1.8s ease-in-out infinite}
+  #rotate .phone::after{content:'';position:absolute;left:50%;bottom:7px;width:16px;height:3px;
+    border-radius:2px;background:rgba(255,255,255,.55);transform:translateX(-50%)}
+  @keyframes tilt{0%,35%{transform:rotate(90deg)}65%,100%{transform:rotate(0deg)}}
+  @media (orientation:landscape) and (pointer:coarse){
+    #rotate{display:flex}
+  }
 </style>
 </head>
 <body>
 <div id="app">
   <canvas id="game"></canvas>
+  <div id="rotate"><div class="phone"></div><b>Gire o celular</b><p>Rota Selvagem &eacute; jogado em modo retrato.</p></div>
 
   <div id="screen-title" class="screen title-screen">
     <div class="inner">
@@ -358,8 +372,9 @@
         <div class="help-item"><i>2</i><div><b>Acelere e pule abismos.</b> No ar, segure acelerar para levantar o bico e use o freio para baixar. Pousos duros machucam.</div></div>
         <div class="help-item"><i>3</i><div><b>Atire nos zumbis</b> segurando ATIRAR (ou F). Cada abate rende caixa. A munição recarrega sozinha, mas leva tempo.</div></div>
         <div class="help-item"><i>4</i><div><b>Use o NITRO</b> (ou Shift) para arrancadas e saltos maiores. Ele recarrega com o tempo.</div></div>
-        <div class="help-item"><i>5</i><div><b>Pegue caixas, reparos e evite barris.</b> Kit de reparo cura o carro; se estiver inteiro, vira dinheiro.</div></div>
-        <div class="help-item"><i>6</i><div><b>Gaste na garagem.</b> Motor, pneus, suspensão, blindagem, arma, cadência, munição e nitro. As peças aparecem no carro.</div></div>
+        <div class="help-item"><i>5</i><div><b>Pegue caixas e evite barris.</b> N&atilde;o existe cura no mapa: se bater demais, o carro quebra e a corrida acaba.</div></div>
+        <div class="help-item"><i>6</i><div><b>Cuide do combust&iacute;vel.</b> O tanque acaba com a dist&acirc;ncia. Acelere com calma, evite ficar girando e guarde o nitro para subidas e saltos.</div></div>
+        <div class="help-item"><i>7</i><div><b>Gaste na garagem.</b> Comece pelo tanque e pelo motor: pneus, suspens&atilde;o, blindagem, arma, cad&ecirc;ncia, muni&ccedil;&atilde;o e nitro tamb&eacute;m importam. As pe&ccedil;as aparecem no carro.</div></div>
       </div>
       <button class="btn primary" id="help-close">Entendi</button>
     </div>

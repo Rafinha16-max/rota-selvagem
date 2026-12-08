@@ -21,14 +21,15 @@
   function hide(id) { var e = $(id); if (e) e.classList.add('hidden'); }
 
   var UPGRADES = [
-    { key: 'engine', name: 'Motor', ico: 'M', hint: 'Mais potência e velocidade final.', costs: [0, 500, 1200, 2400, 4200, 6500, 9500] },
-    { key: 'tires', name: 'Pneus', ico: 'P', hint: 'Mais aderência na terra, lama e subidas.', costs: [0, 450, 1100, 2200, 3800, 6000, 9000] },
-    { key: 'susp', name: 'Suspensão', ico: 'S', hint: 'Pousos mais macios e menos dano de queda.', costs: [0, 450, 1100, 2200, 3800, 6000, 9000] },
-    { key: 'armor', name: 'Blindagem', ico: 'B', hint: 'Mais vida e menos dano de tudo.', costs: [0, 550, 1300, 2600, 4500, 7000, 10000] },
-    { key: 'weapon', name: 'Arma', ico: 'A', hint: 'Mais dano por tiro da sua arma.', costs: [0, 500, 1200, 2500, 4300, 6600, 9600] },
-    { key: 'rate', name: 'Cadência', ico: 'R', hint: 'Atira mais rápido e recarrega antes.', costs: [0, 600, 1400, 2800, 4700, 7200, 10500] },
-    { key: 'ammo', name: 'Munição', ico: 'U', hint: 'Pente maior antes de recarregar.', costs: [0, 400, 1000, 2000, 3500, 5500, 8500] },
-    { key: 'nitro', name: 'Nitro', ico: 'N', hint: 'Turbo mais forte e por mais tempo.', costs: [0, 500, 1200, 2400, 4200, 6500, 9500] }
+    { key: 'engine', name: 'Motor', ico: 'M', hint: 'Mais potência e velocidade final.', costs: [0, 250, 600, 1100, 1900, 3000, 4600] },
+    { key: 'tires', name: 'Pneus', ico: 'P', hint: 'Mais aderência na terra, lama e subidas.', costs: [0, 220, 550, 1000, 1800, 2900, 4400] },
+    { key: 'susp', name: 'Suspensão', ico: 'S', hint: 'Pousos mais macios e menos dano de queda.', costs: [0, 220, 550, 1000, 1800, 2900, 4400] },
+    { key: 'armor', name: 'Blindagem', ico: 'B', hint: 'Mais vida e menos dano de tudo.', costs: [0, 260, 650, 1200, 2100, 3300, 5000] },
+    { key: 'fuel', name: 'Tanque', ico: 'F', hint: 'Mais combustível para chegar mais longe.', costs: [0, 300, 700, 1250, 2200, 3400, 5200] },
+    { key: 'weapon', name: 'Arma', ico: 'A', hint: 'Mais dano por tiro da sua arma.', costs: [0, 240, 600, 1150, 2000, 3100, 4700] },
+    { key: 'rate', name: 'Cadência', ico: 'R', hint: 'Atira mais rápido e recarrega antes.', costs: [0, 260, 650, 1200, 2100, 3200, 4800] },
+    { key: 'ammo', name: 'Munição', ico: 'U', hint: 'Pente maior antes de recarregar.', costs: [0, 200, 500, 950, 1700, 2700, 4200] },
+    { key: 'nitro', name: 'Nitro', ico: 'N', hint: 'Turbo mais forte e por mais tempo.', costs: [0, 240, 600, 1150, 2000, 3100, 4700] }
   ];
 
   var THEMES = {
@@ -68,7 +69,7 @@
     for (var i = 0; i < Levels.STAGES.length; i++) picks.push(0);
     return {
       v: 2, money: 700,
-      upgrades: { engine: 0, tires: 0, susp: 0, armor: 0, weapon: 0, rate: 0, ammo: 0, nitro: 0 },
+      upgrades: { engine: 0, tires: 0, susp: 0, armor: 0, fuel: 0, weapon: 0, rate: 0, ammo: 0, nitro: 0 },
       stage: 0, picks: picks, wins: {}, muted: false
     };
   }
@@ -152,10 +153,10 @@
     running: false, paused: false, phase: 'idle',
     acc: 0, time: 0,
     health: 100, maxHealth: 100,
-    cashCollected: 0, repairCash: 0, killCash: 0,
+    cashCollected: 0, killCash: 0,
     maxSpeed: 0, hits: 0, kills: 0, airTime: 0, invuln: 0,
     shake: 0, hintT: 0, fireFlash: 0,
-    nitro: 0, nitroMax: 1,
+    nitro: 0, nitroMax: 1, fuel: 0, fuelMax: 1, coastT: 0,
     ammo: 0, magMax: 0, reloading: false, reloadT: 0, fireT: 0,
     weapon: null,
     zombies: [], shots: [],
@@ -168,10 +169,10 @@
 
   function statsFor(carDef, u) {
     return {
-      power: carDef.base.power * (1 + 0.11 * u.engine),
+      power: carDef.base.power * (1 + 0.09 * u.engine),
       grip: carDef.base.grip * (1 + 0.13 * u.tires),
       spring: carDef.base.spring * (1 + 0.11 * u.susp),
-      top: Math.min(1.35, carDef.base.top * (1 + 0.02 * u.engine)),
+      top: Math.min(1.28, carDef.base.top * (1 + 0.015 * u.engine)),
       damage: Math.max(0.35, 1 - 0.06 * u.armor)
     };
   }
@@ -197,6 +198,9 @@
   }
   function nitroStats(u) {
     return { max: 1.1 + 0.28 * u.nitro, power: 1.6 + 0.10 * u.nitro };
+  }
+  function fuelStats(u, stageIndex) {
+    return { max: 12.8 + 2.3 * u.fuel + 0.15 * stageIndex };
   }
 
   function findRoute(id) {
@@ -230,7 +234,7 @@
   function runEarn() {
     if (!S.lv || !S.car) return 0;
     var dist = Math.max(0, clamp(S.car.x, S.lv.startX, S.lv.finishX) - S.lv.startX);
-    return Math.floor(dist * 0.09 * S.lv.mult) + S.cashCollected + S.repairCash + S.killCash;
+    return Math.floor(dist * 0.075 * S.lv.mult) + S.cashCollected + S.killCash;
   }
 
   function addFloat(x, y, text, color) {
@@ -336,25 +340,9 @@
       var c = lv.cash[i];
       if (c.taken) continue;
       if (Math.abs(c.x - car.x) < 34 && Math.abs(c.y - (car.y + 2)) < 46) {
-        c.taken = true; S.cashCollected += 60;
-        addFloat(c.x, c.y - 26, '+$60', '#ffc857');
+        c.taken = true; S.cashCollected += 30;
+        addFloat(c.x, c.y - 26, '+$30', '#ffc857');
         Audio.blip(880, 0.1, 'sine', 0.05);
-      }
-    }
-    var reps = lv.repairs || [];
-    for (i = 0; i < reps.length; i++) {
-      var rp = reps[i];
-      if (rp.taken) continue;
-      if (Math.abs(rp.x - car.x) < 34 && Math.abs(rp.y - (car.y + 2)) < 46) {
-        rp.taken = true;
-        if (S.health < S.maxHealth) {
-          S.health = Math.min(S.maxHealth, S.health + 35);
-          addFloat(rp.x, rp.y - 26, '+35 VIDA', '#59d68b');
-        } else {
-          S.repairCash += 30;
-          addFloat(rp.x, rp.y - 26, '+$30', '#ffc857');
-        }
-        Audio.blip(520, 0.14, 'sine', 0.06);
       }
     }
   }
@@ -469,7 +457,8 @@
     var car = S.car, track = S.track, lv = S.lv;
     var st = car.stats;
 
-    var boost = S.input.nitro > 0 && S.nitro > 0 && !car.airborne;
+    var noFuel = S.fuel <= 0;
+    var boost = S.input.nitro > 0 && S.nitro > 0 && !car.airborne && !noFuel;
     var savedP = st.power, savedT = st.top;
     if (boost) {
       st.power = savedP * S.nitroPower;
@@ -478,10 +467,39 @@
     } else {
       S.nitro = Math.min(S.nitroMax, S.nitro + dt * 0.30);
     }
+    if (!noFuel) {
+      var burn = dt * (boost ? 1.3 : (S.input.gas ? 1.0 : 0.75));
+      S.fuel = Math.max(0, S.fuel - burn);
+    }
+    if (S.fuel <= 0) {
+      noFuel = true;
+      S.coastT += dt;
+    } else {
+      S.coastT = 0;
+    }
 
     var wasAir = car.airborne;
-    Physics.step(car, dt, { gas: boost ? 1 : S.input.gas, brake: S.input.brake }, track);
+    Physics.step(car, dt, { gas: noFuel ? 0 : (boost ? 1 : S.input.gas), brake: S.input.brake }, track);
     if (boost) { st.power = savedP; st.top = savedT; }
+
+    if (noFuel && (car.speed < 45 && S.coastT > 1 || S.coastT > 7)) {
+      failRun('Acabou o combust\u00edvel');
+      return;
+    }
+
+    var stressed = noFuel || S.health / S.maxHealth < 0.45;
+    if (stressed && car.speed > 25 && Math.random() < 0.22) {
+      var ca2 = Math.cos(car.angle), sa2 = Math.sin(car.angle);
+      S.particles.push({
+        x: car.x - ca2 * 52 + sa2 * 4,
+        y: car.y - sa2 * 52 - ca2 * 4,
+        vx: (Math.random() - 0.5) * 30 - ca2 * 40,
+        vy: -30 - Math.random() * 40,
+        g: -20, r: 4 + Math.random() * 5,
+        c: noFuel ? 'rgba(60,60,66,0.55)' : 'rgba(45,45,50,0.5)',
+        life: 0.8 + Math.random() * 0.6, max: 1.3
+      });
+    }
 
     S.time += dt;
     if (car.speed > S.maxSpeed) S.maxSpeed = car.speed;
@@ -524,7 +542,7 @@
       addDust(car.x - 50, track.heightAt(car.x - 50), 1);
     }
 
-    if (car.y > 430) { failRun('Caiu no abismo'); return; }
+    if (car.y > 620) { failRun('Caiu no abismo'); return; }
     if (car.x >= lv.finishX) { winRun(); return; }
 
     var lead = 110 + car.vx * 0.10;
@@ -555,8 +573,8 @@
     Audio.stopEngine();
     var lv = S.lv, car = S.car;
     var dist = Math.max(0, clamp(car.x, lv.startX, lv.finishX) - lv.startX);
-    var distMoney = Math.floor(dist * 0.09 * lv.mult);
-    var earn = distMoney + S.cashCollected + S.repairCash + S.killCash + (success ? lv.bonus : 0);
+    var distMoney = Math.floor(dist * 0.075 * lv.mult);
+    var earn = distMoney + S.cashCollected + S.killCash + (success ? lv.bonus : 0);
     save.money += earn;
     var clearedStage = false, unlockedNext = false;
     if (success) {
@@ -573,7 +591,7 @@
     S.result = {
       success: success, reason: reason, routeId: lv.id, routeName: lv.name,
       stageName: lv.stageName, distPx: dist, earn: earn, distMoney: distMoney,
-      bonus: success ? lv.bonus : 0, cash: S.cashCollected, repair: S.repairCash,
+      bonus: success ? lv.bonus : 0, cash: S.cashCollected,
       killCash: S.killCash, kills: S.kills, maxSpeed: S.maxSpeed, hits: S.hits,
       clearedStage: clearedStage, unlockedNext: unlockedNext, carName: S.carDef.name
     };
@@ -585,12 +603,17 @@
   function startDrive(routeId) {
     var route = findRoute(routeId) || currentRoute();
     Audio.init(); Audio.resume();
+    if (typeof screen !== 'undefined' && screen.orientation && screen.orientation.lock) {
+      try { screen.orientation.lock('portrait').catch(function () {}); } catch (e) {}
+    }
     S.lv = Levels.build(route);
     S.track = Physics.makeTrack(S.lv.ys, S.lv.x0, S.lv.dx, S.lv.mud);
     S.carDef = carForStage(S.lv.carIndex);
     S.weapon = weaponStats(S.carDef, save.upgrades);
     var ns = nitroStats(save.upgrades);
     S.nitroMax = ns.max; S.nitroPower = ns.power; S.nitro = ns.max;
+    var fs = fuelStats(save.upgrades, S.lv.stageIndex);
+    S.fuelMax = fs.max; S.fuel = fs.max; S.coastT = 0;
     S.maxHealth = maxHealthFor(S.carDef);
     S.health = S.maxHealth;
     S.magMax = S.weapon.mag; S.ammo = S.magMax;
@@ -599,7 +622,7 @@
     S.car = Physics.createCar({ x: S.lv.startX, y: sy - 42, angle: 0, stats: statsFor(S.carDef, save.upgrades) });
     S.cam.x = S.car.x + 110; S.cam.y = S.car.y;
     S.acc = 0; S.time = 0; S.maxSpeed = 0;
-    S.cashCollected = 0; S.repairCash = 0; S.killCash = 0;
+    S.cashCollected = 0; S.killCash = 0;
     S.hits = 0; S.kills = 0; S.airTime = 0; S.invuln = 0.6; S.shake = 0; S.hintT = 7;
     S.particles.length = 0; S.floaters.length = 0;
     S.shots.length = 0;
@@ -888,6 +911,9 @@
     VH = canvas.clientHeight || window.innerHeight;
     canvas.width = Math.round(VW * DPR);
     canvas.height = Math.round(VH * DPR);
+    if (window.innerWidth > window.innerHeight && S.scene === 'drive' && S.phase === 'drive' && !S.paused) {
+      pauseGame();
+    }
   }
 
   var LAST = 0;
@@ -1100,20 +1126,6 @@
       g.font = 'bold ' + Math.round(11 * s) + 'px system-ui,sans-serif';
       g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText('$', cx, cy + 0.5);
-    }
-    var reps = lv.repairs || [];
-    for (i = 0; i < reps.length; i++) {
-      var rp = reps[i];
-      if (rp.taken) continue;
-      var rx = sx(rp.x), ry = sy(rp.y);
-      if (rx < -40 || rx > VW + 40) continue;
-      g.fillStyle = '#e8eef0';
-      rr(g, rx - 15 * s, ry - 15 * s, 30 * s, 30 * s, 5 * s); g.fill();
-      g.strokeStyle = '#59d68b'; g.lineWidth = 2 * s;
-      rr(g, rx - 15 * s, ry - 15 * s, 30 * s, 30 * s, 5 * s); g.stroke();
-      g.fillStyle = '#d63b3b';
-      g.fillRect(rx - 3 * s, ry - 9 * s, 6 * s, 18 * s);
-      g.fillRect(rx - 9 * s, ry - 3 * s, 18 * s, 6 * s);
     }
   }
 
@@ -1358,6 +1370,45 @@
     g.fillStyle = '#d63b3b';
     g.fillRect(-58, -6, 3, 6);
 
+    var totalUp = (u.engine || 0) + (u.tires || 0) + (u.susp || 0) + (u.armor || 0) +
+      (u.fuel || 0) + (u.weapon || 0) + (u.rate || 0) + (u.ammo || 0) + (u.nitro || 0);
+    var wreck = clamp(1 - totalUp / 20, 0, 1);
+    var hurt = (S.scene === 'drive' && S.car && S.maxHealth > 0) ? clamp(1 - S.health / S.maxHealth, 0, 1) : 0;
+    if (wreck > 0.12) {
+      var rust = [[-42, 2, 11, 6], [-14, 8, 9, 5], [20, -5, 10, 4], [40, 3, 8, 5], [-4, -2, 7, 3]];
+      g.fillStyle = 'rgba(112,58,26,' + (0.55 * wreck).toFixed(3) + ')';
+      for (var rz = 0; rz < rust.length; rz++) {
+        var rq = rust[rz];
+        g.beginPath();
+        g.ellipse(rq[0], rq[1], rq[2] * (0.7 + wreck * 0.6), rq[3], 0.4, 0, 6.2832);
+        g.fill();
+      }
+      g.strokeStyle = 'rgba(40,26,16,' + (0.6 * wreck).toFixed(3) + ')';
+      g.lineWidth = 1.1;
+      for (var rd = 0; rd < 4; rd++) {
+        var rx0 = -40 + rd * 26;
+        g.beginPath(); g.moveTo(rx0, 0); g.lineTo(rx0 + 9, 3); g.stroke();
+      }
+      if (wreck > 0.55) {
+        g.strokeStyle = 'rgba(228,220,196,0.65)';
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(-30, -22); g.lineTo(6, -13);
+        g.moveTo(-24, -14); g.lineTo(2, -24);
+        g.stroke();
+      }
+    }
+    if (hurt > 0.25) {
+      g.strokeStyle = 'rgba(20,22,26,' + (0.6 * hurt).toFixed(3) + ')';
+      g.lineWidth = 2;
+      for (var dn = 0; dn < Math.round(hurt * 4); dn++) {
+        var dxp = -34 + dn * 18;
+        g.beginPath();
+        g.arc(dxp, -2 - (dn % 2) * 3, 7, 0.2, 2.4);
+        g.stroke();
+      }
+    }
+
     drawWeapon(g, defWeapon, u.weapon, flash);
     g.restore();
   }
@@ -1410,51 +1461,57 @@
     g.textAlign = 'left';
     g.textBaseline = 'middle';
 
+    var panelW = Math.min(420, VW - 28);
+    var barX = 26, barW = panelW - 52;
     g.fillStyle = 'rgba(10,14,20,0.58)';
-    rr(g, 14, 12, 236, 74, 10); g.fill();
+    rr(g, 14, 10, panelW, 78, 10); g.fill();
 
     g.fillStyle = 'rgba(255,255,255,0.75)';
     g.font = 'bold 12px system-ui,sans-serif';
-    g.fillText(S.carDef.name.toUpperCase(), 26, 27);
+    g.fillText(S.carDef.name.toUpperCase(), 26, 24);
+    g.textAlign = 'right';
+    g.fillStyle = '#ffc857';
+    g.font = 'bold 13px system-ui,sans-serif';
+    g.fillText(money(S.cashCollected + S.killCash), 14 + panelW - 12, 24);
 
     var hp = clamp(S.health / S.maxHealth, 0, 1);
     g.fillStyle = 'rgba(0,0,0,0.5)';
-    rr(g, 26, 38, 200, 13, 6); g.fill();
-    var hg = g.createLinearGradient(26, 0, 226, 0);
+    rr(g, barX, 32, barW, 12, 6); g.fill();
+    var hg = g.createLinearGradient(barX, 0, barX + barW, 0);
     hg.addColorStop(0, '#d63b3b');
     hg.addColorStop(0.5, '#e8c34a');
     hg.addColorStop(1, '#59d68b');
     g.fillStyle = hg;
-    if (hp > 0) { rr(g, 26, 38, Math.max(4, 200 * hp), 13, 6); g.fill(); }
+    if (hp > 0) { rr(g, barX, 32, Math.max(4, barW * hp), 12, 6); g.fill(); }
     g.fillStyle = '#fff';
-    g.font = 'bold 10px system-ui,sans-serif';
+    g.font = 'bold 9px system-ui,sans-serif';
     g.textAlign = 'center';
-    g.fillText(Math.ceil(S.health) + ' / ' + S.maxHealth, 126, 45);
+    g.fillText(Math.ceil(S.health) + ' / ' + S.maxHealth, barX + barW / 2, 38.5);
+
+    var fp = S.fuelMax > 0 ? clamp(S.fuel / S.fuelMax, 0, 1) : 0;
+    g.fillStyle = 'rgba(0,0,0,0.5)';
+    rr(g, barX, 48, barW, 9, 4); g.fill();
+    g.fillStyle = fp <= 0.15 ? '#ff6b4a' : '#ffc04a';
+    if (fp > 0) { rr(g, barX, 48, Math.max(3, barW * fp), 9, 4); g.fill(); }
+    g.fillStyle = 'rgba(10,14,20,0.85)';
+    g.font = 'bold 8px system-ui,sans-serif';
+    g.textAlign = 'left';
+    g.fillText(fp <= 0 ? 'SEM COMBUST\u00cdVEL' : 'COMBUST\u00cdVEL', barX + 5, 53);
 
     g.textAlign = 'left';
     var np = S.nitroMax > 0 ? clamp(S.nitro / S.nitroMax, 0, 1) : 0;
     g.fillStyle = 'rgba(0,0,0,0.5)';
-    rr(g, 26, 56, 200, 8, 4); g.fill();
-    g.fillStyle = '#ff9a3d';
-    if (np > 0) { rr(g, 26, 56, Math.max(3, 200 * np), 8, 4); g.fill(); }
+    rr(g, barX, 61, barW, 7, 4); g.fill();
+    g.fillStyle = '#67c8ff';
+    if (np > 0) { rr(g, barX, 61, Math.max(3, barW * np), 7, 4); g.fill(); }
     g.fillStyle = 'rgba(255,255,255,0.55)';
-    g.font = 'bold 9px system-ui,sans-serif';
-    g.fillText('NITRO', 30, 71);
+    g.font = 'bold 8px system-ui,sans-serif';
+    g.fillText('NITRO', barX + 2, 78);
     g.textAlign = 'right';
-    g.fillText(S.input.nitro ? 'ATIVO' : 'SHIFT', 222, 71);
-
-    g.fillStyle = 'rgba(10,14,20,0.58)';
-    rr(g, VW - 214, 92, 200, 58, 10); g.fill();
-    g.textAlign = 'left';
-    g.fillStyle = '#ffc857';
-    g.font = 'bold 16px system-ui,sans-serif';
-    g.fillText(money(S.cashCollected + S.repairCash + S.killCash), VW - 200, 110);
-    g.fillStyle = '#e7edf3';
-    g.font = 'bold 11px system-ui,sans-serif';
-    g.fillText('VIDA ' + Math.ceil(S.health) + '  \u00b7  ABATES ' + S.kills, VW - 200, 132);
+    g.fillText('ABATES ' + S.kills + (S.input.nitro ? '  \u00b7  NITRO ATIVO' : ''), 14 + panelW - 12, 78);
 
     var prog = clamp((car.x - lv.startX) / Math.max(1, lv.finishX - lv.startX), 0, 1);
-    var bw = Math.min(320, VW * 0.62), bx = VW / 2 - bw / 2, py = VH - 192;
+    var bw = Math.min(320, VW - 44), bx = VW / 2 - bw / 2, py = VH - 192;
     g.fillStyle = 'rgba(10,14,20,0.55)';
     rr(g, bx - 10, py, bw + 20, 56, 10); g.fill();
     g.textAlign = 'center';

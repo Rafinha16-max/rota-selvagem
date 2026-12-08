@@ -22,7 +22,7 @@
       desc: 'Estrada aberta, poucos abismos e zumbis espalhados.',
       lenBase: 11500, lenStep: 420, hillsBase: 0.80, hillsStep: 0.030, mount: 0.18,
       pitFactor: 0.84, pitBase: 2, multBase: 1.00, multStep: 0.030,
-      bonusBase: 300, bonusStep: 120, mudBase: 1, barrelBase: 3, barrelStep: 0.5, zombieBase: 3, zombieStep: 1.2,
+      bonusBase: 70, bonusStep: 24, mudBase: 1, barrelBase: 3, barrelStep: 0.5, zombieBase: 3, zombieStep: 1.2,
       cashRows: 2
     },
     {
@@ -30,7 +30,7 @@
       desc: 'Subidas e descidas enormes. Motor forte é obrigatório.',
       lenBase: 12500, lenStep: 460, hillsBase: 1.10, hillsStep: 0.045, mount: 0.95,
       pitFactor: 1.00, pitBase: 2, multBase: 1.10, multStep: 0.040,
-      bonusBase: 400, bonusStep: 140, mudBase: 2, barrelBase: 4, barrelStep: 0.4, zombieBase: 5, zombieStep: 1.4,
+      bonusBase: 90, bonusStep: 28, mudBase: 2, barrelBase: 4, barrelStep: 0.4, zombieBase: 5, zombieStep: 1.4,
       cashRows: 2
     },
     {
@@ -38,7 +38,7 @@
       desc: 'Atalho curto, mais abismos e uma horda no caminho.',
       lenBase: 10500, lenStep: 380, hillsBase: 1.00, hillsStep: 0.040, mount: 0.45,
       pitFactor: 1.12, pitBase: 3, multBase: 1.25, multStep: 0.060,
-      bonusBase: 500, bonusStep: 170, mudBase: 2, barrelBase: 8, barrelStep: 0.6, zombieBase: 8, zombieStep: 2.0,
+      bonusBase: 110, bonusStep: 34, mudBase: 2, barrelBase: 8, barrelStep: 0.6, zombieBase: 8, zombieStep: 2.0,
       cashRows: 3
     }
   ];
@@ -67,6 +67,7 @@
         var stars = clamp(def.starsBase + Math.floor(i / 3), 1, 5);
         stage.routes.push({
           id: (i + 1) + def.key,
+          key: def.key,
           name: stage.name + ' \u00b7 ' + def.label,
           tag: def.tag,
           stars: stars,
@@ -130,10 +131,11 @@
       pits.push({ a: a, b: b });
     }
 
-    var step = 300;
+    var step = 360;
     var ctrl = [];
+    var hillScale = 70 * (0.9 + Math.min(0.24, route.stageIndex * 0.015));
     for (var k = 0; k <= Math.ceil((len + 2000 - X0) / step) + 1; k++) {
-      ctrl.push((rng() * 2 - 1) * 68 * (route.hills || 1));
+      ctrl.push((rng() * 2 - 1) * hillScale * (route.hills || 1));
     }
     var mountAmp = 78 * (route.mount || 0);
     var mountPhase = route.seed * 0.013;
@@ -157,6 +159,14 @@
       var h = rawHeight(x);
       var flat = smooth((x - 120) / 800) * smooth((len - 500 - x) / 900);
       ys[i] = h * flat;
+    }
+
+    var DESC_H = 170, DESC_LEN = 1500, DESC_HOLD = 320, DESC_BACK = 1700;
+    for (i = 0; i < n; i++) {
+      x = X0 + i * DX;
+      var dIn = smooth((x - 170) / DESC_LEN);
+      var dOut = smooth((x - (170 + DESC_LEN + DESC_HOLD)) / DESC_BACK);
+      ys[i] += DESC_H * (dIn - dOut);
     }
 
     function idxAt(px) { return Math.round((px - X0) / DX); }
@@ -220,6 +230,29 @@
         ys[idxAt(x)] -= Math.exp(-dd * dd * 3.2) * rh;
       }
       ramps.push({ x: rx, h: rh });
+    }
+
+    var climbs = [];
+    var climbCount = 1 + (route.key === "b" ? 1 : 0) + (route.stageIndex >= 10 ? 1 : 0);
+    var climbTries = 0;
+    while (climbs.length < climbCount && climbTries < 300) {
+      climbTries++;
+      var clx = 2300 + rng() * Math.max(1, len - 4600);
+      var cOk = true;
+      for (i = 0; i < pits.length; i++) {
+        if (clx > pits[i].a - 1500 && clx < pits[i].b + 1500) cOk = false;
+      }
+      for (i = 0; i < climbs.length; i++) {
+        if (Math.abs(clx - climbs[i].x) < 2200) cOk = false;
+      }
+      if (!cOk) continue;
+      var cAmp = 115 + rng() * 45 + Math.min(18, route.stageIndex * 1.4);
+      var cHalf = 460 + rng() * 100;
+      for (x = clx - cHalf; x <= clx + cHalf; x += DX) {
+        var dc = (x - clx) / cHalf;
+        ys[idxAt(x)] -= Math.exp(-dc * dc * 1.9) * cAmp;
+      }
+      climbs.push({ x: clx, amp: cAmp });
     }
 
     function freeSpot(minX, maxX, need) {
@@ -296,11 +329,6 @@
     }
 
     var repairs = [];
-    var repairCount = 1 + (route.stageIndex >= 5 ? 1 : 0) + (rng() < 0.5 ? 1 : 0);
-    for (i = 0; i < repairCount; i++) {
-      var repx = freeSpot(2600, len - 2000, 240);
-      repairs.push({ x: repx, y: hAt(repx) - 55, taken: false });
-    }
 
     var zombies = [];
     var zLeft = route.zombies || 0;
@@ -354,6 +382,7 @@
       repairs: repairs,
       zombies: zombies,
       ramps: ramps,
+      climbs: climbs,
       finishX: len - 260,
       startX: 120,
       mult: route.mult,
