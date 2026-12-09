@@ -2,7 +2,6 @@ plugins {
     id 'com.android.application'
 }
 
-def gameDir = rootProject.projectDir.parentFile
 
 android {
     namespace 'com.cl0udly.rotaselvagem'
@@ -24,13 +23,3 @@ android {
     }
 }
 
-def copyGameAssets = tasks.register('copyGameAssets', Copy) {
-    from(gameDir) {
-        include 'index.html', 'app.js', 'cars.js', 'levels.js', 'physics.js'
-    }
-    into layout.projectDirectory.dir('src/main/assets')
-}
-
-tasks.whenTaskAdded { task ->
-    if (task.name == 'preBuild') task.dependsOn copyGameAssets
-}
