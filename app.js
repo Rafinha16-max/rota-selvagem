@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var SAVE_KEY = 'rota-selvagem-v2';
+  var SAVE_KEY = 'rota-selvagem-v3';
   var STEP = 1 / 240;
   var MAXLVL = 6;
 
@@ -68,7 +68,7 @@
     var picks = [];
     for (var i = 0; i < Levels.STAGES.length; i++) picks.push(0);
     return {
-      v: 2, money: 700,
+      v: 3, money: 0,
       upgrades: { engine: 0, tires: 0, susp: 0, armor: 0, fuel: 0, weapon: 0, rate: 0, ammo: 0, nitro: 0 },
       stage: 0, picks: picks, wins: {}, muted: false
     };
@@ -78,7 +78,7 @@
       var raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return defaultSave();
       var d = JSON.parse(raw), base = defaultSave();
-      if (d.v !== 2) return base;
+      if (d.v !== 3) return base;
       if (typeof d.money === 'number') base.money = d.money;
       if (d.upgrades) {
         for (var k in base.upgrades) {
@@ -157,7 +157,7 @@
     maxSpeed: 0, hits: 0, kills: 0, airTime: 0, invuln: 0,
     shake: 0, hintT: 0, fireFlash: 0,
     nitro: 0, nitroMax: 1, fuel: 0, fuelMax: 1, coastT: 0,
-    ammo: 0, magMax: 0, reloading: false, reloadT: 0, fireT: 0,
+    ammo: 0, magMax: 0, reloading: false, reloadT: 0, fireT: 0, hasWeapon: false,
     weapon: null,
     zombies: [], shots: [],
     particles: [], floaters: [],
@@ -172,7 +172,7 @@
       power: carDef.base.power * (1 + 0.09 * u.engine),
       grip: carDef.base.grip * (1 + 0.13 * u.tires),
       spring: carDef.base.spring * (1 + 0.11 * u.susp),
-      top: Math.min(1.28, carDef.base.top * (1 + 0.015 * u.engine)),
+      top: Math.min(1.35, carDef.base.top * (1 + 0.012 * u.engine)),
       damage: Math.max(0.35, 1 - 0.06 * u.armor)
     };
   }
@@ -354,7 +354,7 @@
   }
   function shoot() {
     var car = S.car, w = S.weapon;
-    if (!car || !w || S.reloading || S.fireT > 0) {
+    if (!S.hasWeapon || !car || !w || S.reloading || S.fireT > 0) {
       if (w && S.ammo <= 0) startReload();
       return;
     }
@@ -488,6 +488,18 @@
     }
 
     var stressed = noFuel || S.health / S.maxHealth < 0.45;
+    if (S.health / S.maxHealth < 0.25 && car.speed > 10 && Math.random() < 0.34) {
+      var cf = Math.cos(car.angle), sf = Math.sin(car.angle);
+      S.particles.push({
+        x: car.x + cf * 26 - sf * 8,
+        y: car.y + sf * 26 + cf * 8,
+        vx: (Math.random() - 0.5) * 26 - cf * 20,
+        vy: -45 - Math.random() * 55,
+        g: -70, r: 4 + Math.random() * 6,
+        c: Math.random() < 0.5 ? 'rgba(255,150,40,0.9)' : 'rgba(255,80,30,0.85)',
+        life: 0.35 + Math.random() * 0.35, max: 0.7
+      });
+    }
     if (stressed && car.speed > 25 && Math.random() < 0.22) {
       var ca2 = Math.cos(car.angle), sa2 = Math.sin(car.angle);
       S.particles.push({
@@ -509,7 +521,7 @@
     if (S.reloading) {
       S.reloadT -= dt;
       if (S.reloadT <= 0) { S.reloading = false; S.ammo = S.magMax; }
-    } else if (S.input.fire && S.fireT <= 0 && S.ammo > 0) {
+    } else if (S.hasWeapon && S.input.fire && S.fireT <= 0 && S.ammo > 0) {
       shoot();
     }
 
@@ -604,11 +616,12 @@
     var route = findRoute(routeId) || currentRoute();
     Audio.init(); Audio.resume();
     if (typeof screen !== 'undefined' && screen.orientation && screen.orientation.lock) {
-      try { screen.orientation.lock('portrait').catch(function () {}); } catch (e) {}
+      try { screen.orientation.lock('landscape').catch(function () {}); } catch (e) {}
     }
     S.lv = Levels.build(route);
     S.track = Physics.makeTrack(S.lv.ys, S.lv.x0, S.lv.dx, S.lv.mud);
     S.carDef = carForStage(S.lv.carIndex);
+    S.hasWeapon = save.upgrades.weapon > 0;
     S.weapon = weaponStats(S.carDef, save.upgrades);
     var ns = nitroStats(save.upgrades);
     S.nitroMax = ns.max; S.nitroPower = ns.power; S.nitro = ns.max;
@@ -616,7 +629,7 @@
     S.fuelMax = fs.max; S.fuel = fs.max; S.coastT = 0;
     S.maxHealth = maxHealthFor(S.carDef);
     S.health = S.maxHealth;
-    S.magMax = S.weapon.mag; S.ammo = S.magMax;
+    S.magMax = S.hasWeapon ? S.weapon.mag : 0; S.ammo = S.magMax;
     S.reloading = false; S.reloadT = 0; S.fireT = 0; S.fireFlash = 0;
     var sy = S.track.heightAt(S.lv.startX);
     S.car = Physics.createCar({ x: S.lv.startX, y: sy - 42, angle: 0, stats: statsFor(S.carDef, save.upgrades) });
@@ -633,7 +646,9 @@
     hide('overlay-result'); hide('overlay-pause'); hide('overlay-victory');
     show('hud'); show('controls'); show('hint');
     var h = $('hint');
-    if (h) h.textContent = 'Atire nos zumbis · NITRO nos saltos · segure acelerar no ar';
+    if (h) h.textContent = S.hasWeapon ? 'Atire nos zumbis · NITRO nos saltos · segure acelerar no ar' : 'Desvie dos zumbis · compre uma arma na garagem · NITRO nos saltos';
+    var fireBtn = $('btn-fire');
+    if (fireBtn) fireBtn.classList.toggle('hidden', !S.hasWeapon);
     showHint();
     Audio.startEngine();
   }
@@ -657,7 +672,7 @@
     if (allCleared() && !S.victoryShown) {
       S.victoryShown = true;
       var vt = $('victory-text');
-      if (vt) vt.textContent = 'Você venceu as ' + Levels.STAGES.length + ' fases e chegou ao Apocalipse. Volte ao mapa para escolher outros caminhos e bater recordes.';
+      if (vt) vt.textContent = 'Você venceu as ' + Levels.STAGES.length + ' fases e chegou ao fim da estrada. Volte ao mapa para escolher outros caminhos e bater recordes.';
       show('overlay-victory');
     }
   }
@@ -696,6 +711,7 @@
     var u = null;
     for (var i = 0; i < UPGRADES.length; i++) { if (UPGRADES[i].key === key) u = UPGRADES[i]; }
     if (!u) return;
+    if ((key === 'rate' || key === 'ammo') && save.upgrades.weapon === 0) return;
     var lvl = save.upgrades[key];
     if (lvl >= MAXLVL) return;
     var cost = u.costs[lvl + 1];
@@ -745,7 +761,7 @@
 
     var cn = $('car-name'), cw = $('car-weapon'), cb = $('car-blurb');
     if (cn) cn.textContent = carDef.name;
-    if (cw) cw.textContent = 'Arma: ' + Cars.weaponOf(carDef).name;
+    if (cw) cw.textContent = save.upgrades.weapon > 0 ? 'Arma: ' + Cars.weaponOf(carDef).name : 'Arma: não instalada';
     if (cb) cb.textContent = carDef.blurb;
 
     var list = $('route-list');
@@ -772,33 +788,36 @@
     });
 
     var up = $('upgrades');
+    var weaponOwned = save.upgrades.weapon > 0;
     up.innerHTML = '';
     UPGRADES.forEach(function (u) {
       var lvl = save.upgrades[u.key];
       var nextCost = lvl < MAXLVL ? u.costs[lvl + 1] : null;
-      var affordable = nextCost !== null && save.money >= nextCost;
+      var locked = (u.key === 'rate' || u.key === 'ammo') && !weaponOwned;
+      var affordable = nextCost !== null && !locked && save.money >= nextCost;
       var row = document.createElement('div');
-      row.className = 'up-row';
+      row.className = 'up-row' + (locked ? ' locked' : '');
       var pips = '';
       for (var p = 1; p <= MAXLVL; p++) pips += '<i class="' + (p <= lvl ? 'on' : '') + '"></i>';
       row.innerHTML =
         '<div class="up-ico">' + u.ico + '</div>' +
         '<div class="up-main">' +
         '<div class="up-name">' + u.name + (lvl > 0 ? ' <em>NVL ' + lvl + '</em>' : '') + '</div>' +
-        '<div class="up-hint">' + u.hint + '</div>' +
+        '<div class="up-hint">' + (locked ? 'Compre a arma primeiro. ' : '') + u.hint + '</div>' +
         '<div class="pips">' + pips + '</div>' +
         '</div>';
       var b = document.createElement('button');
       b.className = 'buy' + (affordable ? '' : ' poor');
-      if (nextCost === null) { b.textContent = 'M\u00c1X'; b.disabled = true; }
-      else { b.textContent = money(nextCost); b.disabled = !affordable; }
+      if (locked) { b.textContent = 'COMPRE ARMA'; b.disabled = true; }
+      else if (nextCost === null) { b.textContent = 'M\u00c1X'; b.disabled = true; }
+      else { b.textContent = (lvl === 0 ? 'COMPRAR ' : '') + money(nextCost); b.disabled = !affordable; }
       b.onclick = function () { buyUpgrade(u.key); };
       row.appendChild(b);
       up.appendChild(row);
     });
 
     var route = currentRoute();
-    $('drive-note').textContent = carDef.name + ' \u00b7 ' + Cars.weaponOf(carDef).name + ' \u00b7 ' +
+    $('drive-note').textContent = carDef.name + ' \u00b7 ' + (weaponOwned ? Cars.weaponOf(carDef).name : 'sem arma') + ' \u00b7 ' +
       (route.length / 1000).toFixed(1).replace('.', ',') + ' km \u00b7 b\u00f4nus ' + money(route.bonus);
     $('btn-sound').textContent = 'SOM: ' + (save.muted ? 'DESLIGADO' : 'LIGADO');
   }
@@ -1202,7 +1221,13 @@
     racer: { main: [[-60, 10], [-62, -2], [-46, -14], [-24, -18], [-6, -24], [20, -22], [40, -12], [62, -6], [62, 10], [40, 14], [-42, 14]], cab: [[-4, -23], [18, -21], [30, -12], [-6, -14]] },
     apc: { main: [[-60, 12], [-60, -16], [-46, -20], [-42, -32], [30, -34], [34, -20], [60, -16], [60, 12], [42, 16], [-42, 16]], cab: [[-36, -30], [26, -32], [28, -18], [-38, -18]] },
     van: { main: [[-60, 10], [-60, -14], [-48, -18], [-44, -38], [28, -40], [32, -18], [60, -14], [60, 10], [42, 14], [-42, 14]], cab: [[-42, -36], [24, -38], [28, -18], [-44, -18]] },
-    monster: { main: [[-58, 6], [-60, -10], [-40, -16], [-32, -30], [6, -34], [14, -16], [52, -14], [60, -8], [60, 6], [40, 12], [-40, 12]], cab: [[-28, -29], [2, -33], [10, -15], [-30, -15]] }
+    monster: { main: [[-58, 6], [-60, -10], [-40, -16], [-32, -30], [6, -34], [14, -16], [52, -14], [60, -8], [60, 6], [40, 12], [-40, 12]], cab: [[-28, -29], [2, -33], [10, -15], [-30, -15]] },
+    moto: { main: [[-52, 8], [-46, -2], [-22, -7], [2, -9], [24, -5], [48, 6], [40, 11], [-38, 11]], cab: [[2, -10], [14, -12], [18, -25], [8, -27]] },
+    classic: { main: [[-58, 10], [-60, -6], [-44, -12], [-30, -14], [-26, -31], [-8, -35], [16, -33], [22, -14], [50, -12], [60, -6], [60, 10], [40, 14], [-40, 14]], cab: [[-24, -32], [-8, -34], [14, -32], [18, -14], [-26, -14]] },
+    modern: { main: [[-58, 10], [-60, -4], [-46, -12], [-24, -14], [-12, -28], [18, -28], [28, -13], [52, -11], [60, -4], [60, 10], [40, 14], [-40, 14]], cab: [[-10, -26], [16, -26], [24, -13], [-12, -13]] },
+    minivan: { main: [[-58, 10], [-60, -12], [-48, -16], [-42, -34], [20, -36], [30, -14], [58, -11], [60, 10], [40, 14], [-40, 14]], cab: [[-40, -32], [18, -34], [26, -14], [-42, -14]] },
+    bus: { main: [[-62, 12], [-62, -30], [-52, -42], [38, -44], [46, -30], [62, -16], [62, 12], [44, 16], [-44, 16]], cab: [[38, -40], [46, -30], [58, -16], [38, -16]] },
+    army: { main: [[-60, 12], [-62, -18], [-48, -24], [-44, -38], [20, -40], [26, -22], [58, -18], [62, 10], [44, 16], [-44, 16]], cab: [[-40, -36], [-36, -44], [8, -46], [14, -36]] }
   };
 
   function carPoly(g, pts) {
@@ -1341,12 +1366,67 @@
       g.fillRect(-62, -18, 12, 5);
       g.fillRect(-52, -14, 4, 8);
     }
+    if (def.shape === 'bus') {
+      g.fillStyle = 'rgba(150,205,235,0.32)';
+      for (var bwin = 0; bwin < 6; bwin++) {
+        g.fillRect(-48 + bwin * 13, -36, 10, 13);
+      }
+      g.fillStyle = 'rgba(0,0,0,0.35)';
+      g.fillRect(-50, -38, 92, 3);
+      g.fillRect(-14, -30, 2, 28);
+    }
+    if (def.shape === 'moto') {
+      g.fillStyle = '#1a1e24';
+      g.fillRect(-24, -12, 30, 6);
+      g.beginPath();
+      g.moveTo(-12, -10); g.lineTo(-6, -30); g.lineTo(2, -30); g.lineTo(4, -10);
+      g.closePath(); g.fill();
+      g.beginPath(); g.arc(-4, -34, 7, 0, 6.2832); g.fill();
+      g.strokeStyle = '#1a1e24'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(0, -30); g.lineTo(16, -22); g.stroke();
+      g.strokeStyle = '#9aa4ad'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(12, -26); g.lineTo(24, -20); g.stroke();
+    }
+    if (def.shape === 'army') {
+      g.fillStyle = 'rgba(0,0,0,0.25)';
+      g.fillRect(-44, -20, 60, 5);
+      g.fillStyle = '#2c3421';
+      g.fillRect(-56, -22, 10, 12);
+      g.fillRect(46, -20, 10, 12);
+    }
 
-    var armor = u.armor || 0;
+    var armor = Math.min(6, u.armor || 0);
     if (armor > 0) {
-      g.fillStyle = 'rgba(200,210,220,0.45)';
-      var plates = Math.min(5, armor);
-      for (var p = 0; p < plates; p++) g.fillRect(-46 + p * 19, 2, 14, 7);
+      g.strokeStyle = 'rgba(28,32,38,0.85)';
+      g.lineWidth = 1.2;
+      var plate = function (x, y, w, h, r) {
+        g.fillStyle = 'rgba(176,188,200,0.68)';
+        rr(g, x, y, w, h, r || 2); g.fill(); g.stroke();
+        g.fillStyle = 'rgba(60,68,78,0.9)';
+        g.beginPath(); g.arc(x + 3, y + 3, 1.3, 0, 6.2832); g.fill();
+        g.beginPath(); g.arc(x + w - 3, y + 3, 1.3, 0, 6.2832); g.fill();
+        g.beginPath(); g.arc(x + 3, y + h - 3, 1.3, 0, 6.2832); g.fill();
+        g.beginPath(); g.arc(x + w - 3, y + h - 3, 1.3, 0, 6.2832); g.fill();
+      };
+      if (armor >= 1) plate(40, -12, 20, 15, 3);
+      if (armor >= 2) plate(-60, -8, 14, 16, 3);
+      if (armor >= 3) plate(-26, -38, 42, 7, 2);
+      if (armor >= 4) plate(-52, 8, 102, 6, 2);
+      if (armor >= 5) {
+        g.fillStyle = 'rgba(176,188,200,0.68)';
+        for (var ab = 0; ab < 5; ab++) g.fillRect(-10 + ab * 7, -27, 4, 14);
+      }
+      if (armor >= 6) {
+        g.fillStyle = '#9aa6b2';
+        for (var sc = 0; sc < 4; sc++) {
+          var sxx = 34 + sc * 7;
+          g.beginPath();
+          g.moveTo(sxx, -10); g.lineTo(sxx + 4, -18); g.lineTo(sxx + 8, -10);
+          g.closePath(); g.fill();
+        }
+        g.fillStyle = 'rgba(60,68,78,0.6)';
+        g.fillRect(-4, -42, 16, 5);
+      }
     }
     if (u.susp > 0) {
       g.strokeStyle = '#c9cfd6'; g.lineWidth = 1.6;
@@ -1409,7 +1489,7 @@
       }
     }
 
-    drawWeapon(g, defWeapon, u.weapon, flash);
+    if (u.weapon > 0 && defWeapon) drawWeapon(g, defWeapon, u.weapon, flash);
     g.restore();
   }
 
@@ -1528,7 +1608,17 @@
     g.font = 'bold 12px system-ui,sans-serif';
     g.fillText(Math.round(car.speed * 0.09) + ' km/h', VW / 2, py + 48);
 
-    if (S.reloading) {
+    if (!S.hasWeapon) {
+      g.fillStyle = 'rgba(10,14,20,0.6)';
+      rr(g, 14, 94, 150, 34, 8); g.fill();
+      g.fillStyle = '#8d99a5';
+      g.font = 'bold 11px system-ui,sans-serif';
+      g.textAlign = 'left';
+      g.fillText('SEM ARMA', 26, 106);
+      g.fillStyle = 'rgba(255,255,255,0.5)';
+      g.font = 'bold 10px system-ui,sans-serif';
+      g.fillText('compre na garagem', 26, 119);
+    } else if (S.reloading) {
       var rp = 1 - clamp(S.reloadT / w.reload, 0, 1);
       g.fillStyle = 'rgba(10,14,20,0.6)';
       rr(g, 14, 94, 150, 34, 8); g.fill();

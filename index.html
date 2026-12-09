@@ -130,6 +130,8 @@
   .up-list{display:flex;flex-direction:column;border-top:1px solid var(--line)}
   .up-row{display:flex;align-items:center;gap:11px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.05)}
   .up-row:last-child{border-bottom:0}
+  .up-row.locked{opacity:.62}
+  .up-row.locked .up-ico{filter:grayscale(1)}
   .up-ico{
     width:38px;height:38px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;
     font-weight:900;font-size:15px;color:#0f1420;background:linear-gradient(180deg,#ffd98c,#ffb34d);
@@ -142,7 +144,7 @@
   .pips i{display:block;width:18px;height:4px;border-radius:99px;background:rgba(255,255,255,.13)}
   .pips i.on{background:linear-gradient(90deg,var(--accent),var(--accent2))}
   .buy{
-    flex:none;min-width:78px;padding:9px 11px;border-radius:10px;font-weight:900;font-size:12px;
+    flex:none;min-width:88px;max-width:132px;padding:9px 9px;border-radius:10px;font-weight:900;font-size:11px;line-height:1.15;
     background:linear-gradient(180deg,#ff9052,#f26024);color:#1b0f08;
     box-shadow:0 4px 14px rgba(255,110,50,.2);
   }
@@ -250,8 +252,8 @@
     position:relative;transform:rotate(90deg);animation:tilt 1.8s ease-in-out infinite}
   #rotate .phone::after{content:'';position:absolute;left:50%;bottom:7px;width:16px;height:3px;
     border-radius:2px;background:rgba(255,255,255,.55);transform:translateX(-50%)}
-  @keyframes tilt{0%,35%{transform:rotate(90deg)}65%,100%{transform:rotate(0deg)}}
-  @media (orientation:landscape) and (pointer:coarse){
+  @keyframes tilt{0%,35%{transform:rotate(0deg)}65%,100%{transform:rotate(90deg)}}
+  @media (orientation:portrait) and (pointer:coarse){
     #rotate{display:flex}
   }
 </style>
@@ -259,13 +261,13 @@
 <body>
 <div id="app">
   <canvas id="game"></canvas>
-  <div id="rotate"><div class="phone"></div><b>Gire o celular</b><p>Rota Selvagem &eacute; jogado em modo retrato.</p></div>
+  <div id="rotate"><div class="phone"></div><b>Gire o celular</b><p>Rota Selvagem &eacute; jogado em modo paisagem.</p></div>
 
   <div id="screen-title" class="screen title-screen">
     <div class="inner">
       <div>
         <div class="logo">ROTA<br><span>SELVAGEM</span></div>
-        <p class="tagline">17 fases, 3 mapas cada. Dirija, atire nos zumbis, pule abismos e evolua o carro até o apocalipse.</p>
+        <p class="tagline">10 fases, 3 mapas cada. Comece do zero, compre e evolua seu carro, atropele a horda e chegue ao fim da estrada.</p>
       </div>
       <div class="title-actions">
         <button class="btn primary" id="btn-play">Jogar</button>
@@ -329,7 +331,7 @@
       <button class="pedal gas" id="pedal-gas"><span class="k">▶</span><span>Acelerar</span></button>
     </div>
   </div>
-  <div class="hint" id="hint">Atire nos zumbis, use o nitro e pule os abismos</div>
+  <div class="hint" id="hint">Compre sua arma, use o nitro e pule os abismos</div>
 
   <div id="overlay-result" class="overlay hidden">
     <div class="panel">
@@ -368,13 +370,13 @@
       <div class="kicker">Como jogar</div>
       <h2>Dirija, atire, evolua</h2>
       <div class="help-list">
-        <div class="help-item"><i>1</i><div><b>Vença os 3 mapas</b> de cada fase (Estrada, Montanha e Atalho) para liberar a próxima. São 17 fases, cada uma com um carro e uma arma novos.</div></div>
+        <div class="help-item"><i>1</i><div><b>Vença os 3 mapas</b> de cada fase (Estrada, Montanha e Atalho) para liberar a próxima. São 10 fases, cada uma com um veículo novo, da moto ao caminhão do exército.</div></div>
         <div class="help-item"><i>2</i><div><b>Acelere e pule abismos.</b> No ar, segure acelerar para levantar o bico e use o freio para baixar. Pousos duros machucam.</div></div>
-        <div class="help-item"><i>3</i><div><b>Atire nos zumbis</b> segurando ATIRAR (ou F). Cada abate rende caixa. A munição recarrega sozinha, mas leva tempo.</div></div>
+        <div class="help-item"><i>3</i><div><b>Compre a arma na garagem</b> para liberar o botão ATIRAR (ou F). Só depois disso cadência e munição podem ser melhoradas. Cada abate rende caixa.</div></div>
         <div class="help-item"><i>4</i><div><b>Use o NITRO</b> (ou Shift) para arrancadas e saltos maiores. Ele recarrega com o tempo.</div></div>
-        <div class="help-item"><i>5</i><div><b>Pegue caixas e evite barris.</b> N&atilde;o existe cura no mapa: se bater demais, o carro quebra e a corrida acaba.</div></div>
+        <div class="help-item"><i>5</i><div><b>Pegue caixas e enfrente a horda.</b> N&atilde;o existem barris nem cura no mapa: muitos golpes quebram o carro e encerram a corrida.</div></div>
         <div class="help-item"><i>6</i><div><b>Cuide do combust&iacute;vel.</b> O tanque acaba com a dist&acirc;ncia. Acelere com calma, evite ficar girando e guarde o nitro para subidas e saltos.</div></div>
-        <div class="help-item"><i>7</i><div><b>Gaste na garagem.</b> Comece pelo tanque e pelo motor: pneus, suspens&atilde;o, blindagem, arma, cad&ecirc;ncia, muni&ccedil;&atilde;o e nitro tamb&eacute;m importam. As pe&ccedil;as aparecem no carro.</div></div>
+        <div class="help-item"><i>7</i><div><b>Compre antes de melhorar.</b> Cada item tem um primeiro pre&ccedil;o de compra e depois evolui. A blindagem instala uma pe&ccedil;a nova a cada n&iacute;vel e as pe&ccedil;as aparecem no carro.</div></div>
       </div>
       <button class="btn primary" id="help-close">Entendi</button>
     </div>
@@ -385,7 +387,7 @@
       <div class="trophy">★</div>
       <div class="kicker">Jornada concluída</div>
       <h2>Você chegou ao fim!</h2>
-      <p id="victory-text">As 17 fases foram vencidas. Agora volte ao mapa para escolher outros caminhos e bater seus recordes.</p>
+      <p id="victory-text">As 10 fases foram vencidas. Agora volte ao mapa para escolher outros caminhos e bater seus recordes.</p>
       <button class="btn primary" id="victory-close">Voltar ao mapa</button>
     </div>
   </div>

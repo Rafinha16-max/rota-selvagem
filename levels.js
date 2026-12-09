@@ -9,12 +9,9 @@
 
   var STAGE_NAMES = [
     'Campos Quebrados', 'Estrada do Rio', 'Serra do Eco', 'Vale Cinza', 'Ponte Quebrada',
-    'Floresta Morta', 'Deserto de Ferro', 'Pântano Negro', 'Desfiladeiro', 'Cidade Fantasma',
-    'Mina Abandonada', 'Cordilheira', 'Porto Seco', 'Cratera', 'Nevasca',
-    'Última Fronteira', 'Apocalipse'
+    'Floresta Morta', 'Deserto de Ferro', 'P\u00e2ntano Negro', 'Desfiladeiro', 'Cidade Fantasma'
   ];
-  var THEMES = ['day', 'day', 'dusk', 'dusk', 'dusk', 'night', 'day', 'night', 'dawn', 'night',
-    'dawn', 'storm', 'day', 'storm', 'dusk', 'night', 'storm'];
+  var THEMES = ['day', 'day', 'dusk', 'dusk', 'dusk', 'night', 'day', 'night', 'dawn', 'night'];
 
   var ROUTE_DEFS = [
     {
@@ -22,7 +19,7 @@
       desc: 'Estrada aberta, poucos abismos e zumbis espalhados.',
       lenBase: 11500, lenStep: 420, hillsBase: 0.80, hillsStep: 0.030, mount: 0.18,
       pitFactor: 0.84, pitBase: 2, multBase: 1.00, multStep: 0.030,
-      bonusBase: 70, bonusStep: 24, mudBase: 1, barrelBase: 3, barrelStep: 0.5, zombieBase: 3, zombieStep: 1.2,
+      bonusBase: 15, bonusStep: 4, mudBase: 1, barrelBase: 0, barrelStep: 0, zombieBase: 14, zombieStep: 2.6,
       cashRows: 2
     },
     {
@@ -30,7 +27,7 @@
       desc: 'Subidas e descidas enormes. Motor forte é obrigatório.',
       lenBase: 12500, lenStep: 460, hillsBase: 1.10, hillsStep: 0.045, mount: 0.95,
       pitFactor: 1.00, pitBase: 2, multBase: 1.10, multStep: 0.040,
-      bonusBase: 90, bonusStep: 28, mudBase: 2, barrelBase: 4, barrelStep: 0.4, zombieBase: 5, zombieStep: 1.4,
+      bonusBase: 18, bonusStep: 5, mudBase: 2, barrelBase: 0, barrelStep: 0, zombieBase: 18, zombieStep: 3.0,
       cashRows: 2
     },
     {
@@ -38,7 +35,7 @@
       desc: 'Atalho curto, mais abismos e uma horda no caminho.',
       lenBase: 10500, lenStep: 380, hillsBase: 1.00, hillsStep: 0.040, mount: 0.45,
       pitFactor: 1.12, pitBase: 3, multBase: 1.25, multStep: 0.060,
-      bonusBase: 110, bonusStep: 34, mudBase: 2, barrelBase: 8, barrelStep: 0.6, zombieBase: 8, zombieStep: 2.0,
+      bonusBase: 22, bonusStep: 6, mudBase: 2, barrelBase: 0, barrelStep: 0, zombieBase: 24, zombieStep: 3.6,
       cashRows: 3
     }
   ];
@@ -336,15 +333,15 @@
     while (zLeft > 0 && zGuard < 400) {
       zGuard++;
       var gx = freeSpot(2700, len - 1900, 260);
-      var group = Math.min(zLeft, 1 + Math.floor(rng() * 4));
+      var group = Math.min(zLeft, 2 + Math.floor(rng() * 5));
       for (var z = 0; z < group; z++) {
-        var zx = gx + z * (26 + rng() * 18);
+        var zx = gx + z * (24 + rng() * 16);
         if (zx > len - 1700) break;
         var roll = rng();
         var type = 'walk';
-        if (route.stageIndex >= 11 && roll < 0.16) type = 'brute';
-        else if (route.stageIndex >= 5 && roll < 0.42) type = 'runner';
-        var hp = type === 'brute' ? 3 + Math.floor(route.stageIndex / 6) : 1;
+        if (route.stageIndex >= 7 && roll < 0.16) type = 'brute';
+        else if (route.stageIndex >= 3 && roll < 0.42) type = 'runner';
+        var hp = type === 'brute' ? 3 + Math.floor(route.stageIndex / 5) : 1;
         zombies.push({
           x: zx,
           homeX: zx,

@@ -52,26 +52,20 @@
   }
 
   var RAW = [
-    { name: 'Ferrugem', shape: 'buggy', weapon: 'metralhadora', body: ['#c9713a', '#7a3f1e'], trim: '#ffe0b0', blurb: 'Um buggy remendado. Simples, teimoso e pronto para o caos.' },
-    { name: 'Javali', shape: 'pickup', weapon: 'escopeta', body: ['#8a9a4f', '#4d5a29'], trim: '#e9f2c0', blurb: 'Picape de fazenda com escopeta no bagageiro. Curta distância, dano alto.' },
-    { name: 'Corcel', shape: 'muscle', weapon: 'metralhadora', body: ['#d64a3f', '#7c1f18'], trim: '#ffd9c9', blurb: 'Muscle car barulhento. Motor forte e metralhadora no teto.' },
-    { name: 'Trator Bravo', shape: 'truck', weapon: 'canhao', body: ['#e0a52e', '#8a5e12'], trim: '#fff0bf', blurb: 'Caminhão de carga com um canhão soldado na cabine.' },
-    { name: 'Viúva Negra', shape: 'racer', weapon: 'laser', body: ['#20242e', '#0c0e14'], trim: '#67e8ff', blurb: 'Máquina preta e silenciosa. Laser de precisão e muita velocidade.' },
-    { name: 'Brutus', shape: 'apc', weapon: 'escopeta', body: ['#6f7a82', '#3b4349'], trim: '#d7e0e6', blurb: 'Blindado pesado. Aguenta pancada e espalha chumbo grosso.' },
-    { name: 'Fúria', shape: 'muscle', weapon: 'gemea', body: ['#8a48c4', '#4a2470'], trim: '#eed6ff', blurb: 'Duas metralhadoras e um ronco que espanta a horda.' },
-    { name: 'Crocodilo', shape: 'pickup', weapon: 'canhao', body: ['#3f7a4f', '#1f4229'], trim: '#d1f0d9', blurb: 'Picape anfíbia com canhão. Lama não é problema.' },
-    { name: 'Fantasma', shape: 'van', weapon: 'laser', body: ['#dfe6ee', '#8f9aa8'], trim: '#67e8ff', blurb: 'Van blindada que some na neblina e corta zumbis com laser.' },
-    { name: 'Mastodonte', shape: 'truck', weapon: 'chamas', body: ['#8a5a33', '#4a2f19'], trim: '#ffd9a8', blurb: 'Caminhão-tanque com lança-chamas. Deixa um rastro de fogo.' },
-    { name: 'Relâmpago', shape: 'racer', weapon: 'laser', body: ['#f2c230', '#8a6a0c'], trim: '#fff6c8', blurb: 'Baixo, rápido e elétrico. Um raio em forma de carro.' },
-    { name: 'Cérbero', shape: 'apc', weapon: 'gemea', body: ['#7a2230', '#3d0f17'], trim: '#ffb0bb', blurb: 'Blindado de três cabeças: duas metralhadoras e uma muralha de aço.' },
-    { name: 'Titã', shape: 'monster', weapon: 'canhao', body: ['#2f6d9e', '#163b59'], trim: '#cfe7ff', blurb: 'Monstro de rodas gigantes com um canhão que abre crateras.' },
-    { name: 'Predador', shape: 'buggy', weapon: 'plasma', body: ['#1f6e6a', '#0d3a37'], trim: '#9ff5ee', blurb: 'Buggy furtivo com plasma. Ágil, letal e imprevisível.' },
-    { name: 'Vingador', shape: 'pickup', weapon: 'gemea', body: ['#d9772a', '#8a3f10'], trim: '#ffe0b8', blurb: 'Picape de guerra com metralha gêmea e motor estourado.' },
-    { name: 'Leviatã', shape: 'truck', weapon: 'plasma', body: ['#294a7a', '#12233d'], trim: '#bcd6ff', blurb: 'Colosso azul que dispara plasma e não tem freio.' },
-    { name: 'Apocalipse', shape: 'apc', weapon: 'canhao', body: ['#2a2226', '#100c0e'], trim: '#ff5a5a', blurb: 'O último blindado. Canhão, placas e um fim de mundo no retrovisor.' }
+    { name: 'Moto', shape: 'moto', weapon: 'metralhadora', body: ['#b8483a', '#6f241c'], trim: '#ffd9c9', p: 0.80, g: 0.90, t: 1.06, s: 0.90, hb: -10, blurb: 'Uma moto remendada. Rápida e frágil, feita para escapar da horda.' },
+    { name: 'Calhambeque', shape: 'classic', weapon: 'escopeta', body: ['#7a8a4f', '#3f4a24'], trim: '#f0f6d0', p: 0.92, g: 0.96, t: 0.96, s: 1.00, hb: 0, blurb: 'Carro antigo de fazenda. Motor teimoso e escopeta no banco.' },
+    { name: 'Sedan Urbano', shape: 'modern', weapon: 'metralhadora', body: ['#4a6a8a', '#22384d'], trim: '#d8ecff', p: 1.00, g: 1.00, t: 1.03, s: 1.00, hb: 10, blurb: 'Carro moderno adaptado. Confortável até o primeiro zumbi.' },
+    { name: 'Mini Van', shape: 'minivan', weapon: 'gemea', body: ['#b0783a', '#6a4418'], trim: '#ffe7c4', p: 0.96, g: 1.02, t: 0.98, s: 1.08, hb: 20, blurb: 'Mini van familiar com duas metralhadoras e muito espaço para munição.' },
+    { name: 'Van de Carga', shape: 'van', weapon: 'escopeta', body: ['#8a8f96', '#474c54'], trim: '#e3e8ee', p: 0.94, g: 1.06, t: 0.94, s: 1.12, hb: 40, blurb: 'Van de carga reforçada. Aguenta estrada ruim e leva a horda junto.' },
+    { name: 'Corredor', shape: 'racer', weapon: 'laser', body: ['#c23a4a', '#661420'], trim: '#ffd0d6', p: 1.22, g: 1.12, t: 1.28, s: 0.92, hb: 0, blurb: 'Carro de corrida com laser. Baixo, rápido e sem paciência.' },
+    { name: 'Ônibus', shape: 'bus', weapon: 'chamas', body: ['#d9a02a', '#8a5e12'], trim: '#fff0bf', p: 0.88, g: 1.10, t: 0.86, s: 1.18, hb: 90, blurb: 'Ônibus escolar blindado com lança-chamas no teto.' },
+    { name: 'Caminhonete', shape: 'truck', weapon: 'metralhadora', body: ['#3f7a4f', '#1f4229'], trim: '#d1f0d9', p: 1.00, g: 1.06, t: 0.96, s: 1.08, hb: 60, blurb: 'Caminhão pequeno de carga. Ágil para o tamanho e cheio de caixas.' },
+    { name: 'Caminhão', shape: 'truck', weapon: 'canhao', body: ['#8a5a33', '#4a2f19'], trim: '#ffd9a8', p: 0.95, g: 1.12, t: 0.92, s: 1.16, hb: 100, blurb: 'Caminhão de carga com canhão. Nada fica no caminho por muito tempo.' },
+    { name: 'Caminhão do Exército', shape: 'army', weapon: 'plasma', body: ['#55603f', '#2c3421'], trim: '#c9d6a8', p: 0.98, g: 1.20, t: 0.98, s: 1.22, hb: 140, blurb: 'O blindado do exército. Plasma, placas e o fim da estrada.' }
   ];
 
   var CARS = RAW.map(function (r, i) {
+    var b = baseAt(i);
     return {
       id: 'car' + i,
       name: r.name,
@@ -80,8 +74,13 @@
       body: r.body,
       trim: r.trim,
       blurb: r.blurb,
-      base: baseAt(i),
-      baseHealth: 100 + 9 * i,
+      base: {
+        power: b.power * r.p,
+        grip: b.grip * r.g,
+        top: b.top * r.t,
+        spring: b.spring * r.s
+      },
+      baseHealth: 80 + 14 * i + r.hb,
       maxSpeedName: Math.round(120 + i * 5)
     };
   });
