@@ -1,0 +1,36 @@
+plugins {
+    id 'com.android.application'
+}
+
+def gameDir = rootProject.projectDir.parentFile
+
+android {
+    namespace 'com.cl0udly.rotaselvagem'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.cl0udly.rotaselvagem'
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+def copyGameAssets = tasks.register('copyGameAssets', Copy) {
+    from(gameDir) {
+        include 'index.html', 'app.js', 'cars.js', 'levels.js', 'physics.js'
+    }
+    into layout.projectDirectory.dir('src/main/assets')
+}
+
+tasks.whenTaskAdded { task ->
+    if (task.name == 'preBuild') task.dependsOn copyGameAssets
+}
